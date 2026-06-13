@@ -27,35 +27,43 @@ export class FirebaseAdminClient
   }
 
   onModuleInit() {
-    const path = this.configService.get<string>(
-      'FIREBASE_SERVICE_ACCOUNT_PATH',
-    );
-    if (!path || !fs.existsSync(path)) {
+    // Service account: por env (JSON inline, ideal para deploy) o por archivo (local).
+    let serviceAccount: admin.ServiceAccount | null = null;
+    try {
+      const inline = this.configService.get<string>('FIREBASE_SERVICE_ACCOUNT');
+      const path = this.configService.get<string>(
+        'FIREBASE_SERVICE_ACCOUNT_PATH',
+      );
+      if (inline && inline.trim().startsWith('{')) {
+        serviceAccount = JSON.parse(inline) as admin.ServiceAccount;
+      } else if (path && fs.existsSync(path)) {
+        serviceAccount = JSON.parse(
+          fs.readFileSync(path, 'utf8'),
+        ) as admin.ServiceAccount;
+      }
+    } catch (err) {
+      this.logger.error(
+        `Service account inválido: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
+    }
+
+    if (!serviceAccount) {
       this.logger.warn(
-        'FIREBASE_SERVICE_ACCOUNT_PATH no configurado o inexistente. ' +
+        'Sin service account (FIREBASE_SERVICE_ACCOUNT / _PATH). ' +
           'FCM en modo log (no se enviarán push reales).',
       );
       return;
     }
 
-    try {
-      const serviceAccount = JSON.parse(
-        fs.readFileSync(path, 'utf8'),
-      ) as admin.ServiceAccount;
-      this.app =
-        admin.apps.length > 0
-          ? admin.app()
-          : admin.initializeApp({
-              credential: admin.credential.cert(serviceAccount),
-            });
-      this.logger.log('Firebase Admin inicializado para FCM');
-    } catch (err) {
-      this.logger.error(
-        `No se pudo inicializar Firebase Admin: ${
-          err instanceof Error ? err.message : String(err)
-        }`,
-      );
-    }
+    this.app =
+      admin.apps.length > 0
+        ? admin.app()
+        : admin.initializeApp({
+            credential: admin.credential.cert(serviceAccount),
+          });
+    this.logger.log('Firebase Admin inicializado para FCM');
   }
 
   async sendToTokens(

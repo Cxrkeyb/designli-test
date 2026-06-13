@@ -45,6 +45,7 @@ import { NotificationsModule } from './notifications/notifications.module';
         DEMO_INTERVAL_MS: Joi.number().default(1500),
 
         FIREBASE_SERVICE_ACCOUNT_PATH: Joi.string().optional(),
+        FIREBASE_SERVICE_ACCOUNT: Joi.string().optional(),
       }),
     }),
     TypeOrmModule.forRootAsync({
