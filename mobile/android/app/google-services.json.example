@@ -1,0 +1,32 @@
+{
+  "//": "PLANTILLA. Descarga el google-services.json real desde la consola de Firebase",
+  "//2": "(Project settings > Your apps > Android, package name: com.stockalertsmobile)",
+  "//3": "y guárdalo como android/app/google-services.json (sin .example).",
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "your-firebase-project-id",
+    "storage_bucket": "your-firebase-project-id.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "android_client_info": {
+          "package_name": "com.stockalertsmobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "YOUR_ANDROID_API_KEY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

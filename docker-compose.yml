@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stockalerts-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: stockalerts
+    ports:
+      - '${POSTGRES_HOST_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stockalerts-backend
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_DATABASE: stockalerts
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_EXPIRES_IN: 7d
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+      FINNHUB_SYMBOLS: AAPL,MSFT,GOOGL,AMZN,TSLA,META,NVDA
+      FINNHUB_POLL_INTERVAL_MS: 15000
+      # Monta el service account y descomenta para enviar push reales:
+      # FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase.json
+    # volumes:
+    #   - ./backend/firebase-service-account.json:/run/secrets/firebase.json:ro
+    ports:
+      - '${BACKEND_HOST_PORT:-8000}:8000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

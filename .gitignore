@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+coverage/
+*.log
+
+# Env / secrets
+.env
+.env.local
+**/firebase-service-account.json
+**/google-services.json
+
+# Archivos de trabajo / no entregables (referencias, capturas, notas de proceso)
+temp/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# React Native / Android build artifacts
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/android/app/release/
+*.keystore
+!debug.keystore
+mobile/ios/Pods/
+*.apk
+*.aab
